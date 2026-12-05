@@ -431,6 +431,7 @@ export default function Home() {
         {/* Stacking cards */}
         <SelectedWork />
       </section>
+      
       {/* <section className="min-h-screen"></section> */}
     </main>
   );
