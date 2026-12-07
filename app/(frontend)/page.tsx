@@ -18,7 +18,9 @@ import { RxHamburgerMenu } from "react-icons/rx";
 import { GoStack } from "react-icons/go";
 import { FiDownloadCloud } from "react-icons/fi";
 import MobileScreen from "@/assets/Image/mobileScreen.avif"
-import SelectedWork from "@/components/StickyCard";
+import ProjectsJourney from "@/components/ProjectsJourney";
+import TeamSection from "@/components/TeamSection";
+import Footer from "@/components/Footer";
 import { useState } from "react";
 
 export default function Home() {
@@ -403,7 +405,7 @@ export default function Home() {
       </section>
 
       {/* Selected Work Section */}
-      <section className="selected-work-section relative bg-white pb-20">
+      <section id="work" className="selected-work-section relative bg-white pb-20">
         {/* Intro section */}
         <div className="px-3.75 mx-auto max-w-[1848px] py-20">
           <div className="text-center mb-3">
@@ -428,11 +430,15 @@ export default function Home() {
             2k26
           </p>
         </div>
-        {/* Stacking cards */}
-        <SelectedWork />
+        {/* Five-project scroll journey with animated connecting SVG path */}
+        <ProjectsJourney />
       </section>
-      
-      {/* <section className="min-h-screen"></section> */}
+
+      {/* Creative People / Team Section */}
+      <TeamSection />
+
+      {/* Editorial Footer */}
+      <Footer />
     </main>
   );
 }

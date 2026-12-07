@@ -4,17 +4,79 @@ import { BsArrowReturnRight } from "react-icons/bs";
 import Link from "next/link";
 import Style from "@/style/style.module.css"
 import Sidebar from "./Sidebar";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Logo from "@/assets/Image/logo-BraveWired.png"
 
 const Navbar = () => {
     const [toggleSideBar, setToggleSideBar] = useState<boolean>(false);
+    const [isHidden, setIsHidden] = useState<boolean>(false);
+    const [isScrolled, setIsScrolled] = useState<boolean>(false);
+
+    const lastScrollY = useRef<number>(0);
+    const sidebarOpenRef = useRef<boolean>(false);
+
+    useEffect(() => {
+        sidebarOpenRef.current = toggleSideBar;
+    }, [toggleSideBar]);
+
+    useEffect(() => {
+        lastScrollY.current = window.scrollY;
+
+        const handleScroll = () => {
+            const currentY = Math.max(0, window.scrollY);
+            const delta = currentY - lastScrollY.current;
+
+            setIsScrolled(currentY > 60);
+
+            if (currentY <= 20 || sidebarOpenRef.current) {
+                setIsHidden(false);
+            } else if (delta < -1) {
+                // Any upward scroll immediately reveals the fixed navbar.
+                setIsHidden(false);
+            } else if (delta > 2 && currentY > 100) {
+                // Scrolling down hides the navbar off the top edge.
+                setIsHidden(true);
+            }
+
+            lastScrollY.current = currentY;
+        };
+
+        const rafId = requestAnimationFrame(handleScroll);
+
+        const handleWheel = (event: WheelEvent) => {
+            if (sidebarOpenRef.current) return;
+            if (event.deltaY < 0) {
+                // Show immediately on wheel-up even before smooth-scroll inertia catches up.
+                setIsHidden(false);
+            } else if (event.deltaY > 0 && window.scrollY > 100) {
+                setIsHidden(true);
+            }
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        window.addEventListener("wheel", handleWheel, { passive: true });
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener("scroll", handleScroll);
+            window.removeEventListener("wheel", handleWheel);
+        };
+    }, []);
 
     return (
+        <>
         <header
             data-lenis-prevent
-            className='px-3.75 absolute top-0 left-0 right-0 z-99'
+            className={`px-3.75 fixed top-0 left-0 right-0 z-99 transition-all duration-300 ease-out will-change-transform ${
+                isHidden && !toggleSideBar
+                    ? "-translate-y-full pointer-events-none"
+                    : "translate-y-0"
+            } ${
+                isScrolled
+                    ? "bg-black/75 backdrop-blur-md border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.18)]"
+                    : "bg-transparent"
+            }`}
         >
             <div className="mx-auto px-3.75 max-w-[1848px]">
                 <div className="flex -mx-3.75 md:mx-0 justify-between items-center py-3">
@@ -75,20 +137,24 @@ const Navbar = () => {
                                 <span
                                     className={`p-2 cursor-pointer w-[50] h-[50] ${Style.bg_primary} flex 
                                     items-center justify-center mb-0 ${Style.primary_btn}`}
-                                    onClick={() => setToggleSideBar((prev) => !prev)}
+                                    onClick={() => {
+                                        setIsHidden(false);
+                                        setToggleSideBar((prev) => !prev);
+                                    }}
                                 >
                                     <IoIosMenu size={34} style={{ strokeWidth: '5' }} />
                                 </span>
                             </li>
                         </ul>
                     </div>
-                    <Sidebar
-                        toggle={toggleSideBar}
-                        setToggle={setToggleSideBar}
-                    />
                 </div>
             </div>
         </header>
+        <Sidebar
+            toggle={toggleSideBar}
+            setToggle={setToggleSideBar}
+        />
+        </>
     )
 }
 
