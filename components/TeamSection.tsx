@@ -6,10 +6,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Style from "@/style/style.module.css";
 
-import CloseupGirlImg from "@/assets/Image/closeup-young-girl.jpg";
-import HandsomeGlassImg from "@/assets/Image/handsome-guy-glass.jpg";
-import IsolatedGuyImg from "@/assets/Image/isolated-gray-guy.jpg";
-import WomanBgImg from "@/assets/Image/woman-bg.jpg";
+import CloseupGirlImg from "@/assets/Image/optimized/closeup-young-girl.webp";
+import HandsomeGlassImg from "@/assets/Image/optimized/handsome-guy-glass.webp";
+import IsolatedGuyImg from "@/assets/Image/optimized/isolated-gray-guy.webp";
+import WomanBgImg from "@/assets/Image/optimized/woman-bg.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,16 +18,13 @@ gsap.registerPlugin(ScrollTrigger);
  * - entranceDistanceY: How far upward each card travels when entering the viewport.
  * - entranceDuration: Base duration (seconds) of the card rise animation.
  * - columnStagger: Subtle delay between columns in the same row.
- * - textDelay: Slight offset before the name & role text settle into place.
- * - parallaxScrub: Smoothness of the scroll-linked differential upward glide per column.
+ * - parallaxScrub: Locks column differential parallax to Lenis scroll frames.
  */
 const TEAM_ANIMATION_CONFIG = {
   entranceDistanceY: 80,
   entranceDuration: 0.9,
   columnStagger: 0.09,
-  imageStartScale: 1.12,
-  textDelay: 0.16,
-  parallaxScrub: 0.85,
+  parallaxScrub: true,
 } as const;
 
 interface TeamMember {
@@ -184,14 +181,10 @@ export default function TeamSection() {
 
           if (reduceMotion) {
             if (headingItems?.length) gsap.set(headingItems, { opacity: 1, y: 0 });
-            gsap.set(inner, { scale: 1, opacity: 1 });
+            gsap.set(inner, { y: 0, opacity: 1 });
             cardRefs.current.forEach((card) => {
               if (!card) return;
               gsap.set(card, { opacity: 1, y: 0 });
-              const photo = card.querySelector<HTMLElement>("[data-team-photo]");
-              const meta = card.querySelectorAll<HTMLElement>("[data-team-meta]");
-              if (photo) gsap.set(photo, { scale: 1 });
-              if (meta.length) gsap.set(meta, { opacity: 1, y: 0 });
             });
             return;
           }
@@ -217,27 +210,15 @@ export default function TeamSection() {
           }
 
           // 2. PER-CARD UPWARD ENTRANCE (Jaéco "Créatifs" inspiration)
-          // Each card triggers cleanly when it enters the viewport, preventing Row 2
-          // from firing early or colliding with Card 04 in Row 1.
+          // Kept lightweight (GPU transform + opacity only) so scrolling never hitches.
           cardRefs.current.forEach((card, memberIndex) => {
             if (!card) return;
             const member = TEAM_MEMBERS[memberIndex];
             const colIndex = memberIndex % COLUMN_CONFIGS.length;
-            const photo = card.querySelector<HTMLElement>("[data-team-photo]");
-            const meta = card.querySelectorAll<HTMLElement>("[data-team-meta]");
-
             const cardDelay = isDesktop ? colIndex * TEAM_ANIMATION_CONFIG.columnStagger : 0;
             const cardDuration = TEAM_ANIMATION_CONFIG.entranceDuration + member.durationOffset;
 
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-                toggleActions: "play none none reverse",
-              },
-            });
-
-            tl.fromTo(
+            gsap.fromTo(
               card,
               {
                 opacity: 0,
@@ -249,60 +230,37 @@ export default function TeamSection() {
                 duration: cardDuration,
                 delay: cardDelay,
                 ease: "power3.out",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 88%",
+                  toggleActions: "play none none reverse",
+                },
               }
             );
-
-            if (photo) {
-              tl.fromTo(
-                photo,
-                { scale: TEAM_ANIMATION_CONFIG.imageStartScale },
-                {
-                  scale: 1,
-                  duration: cardDuration + 0.3,
-                  ease: "power2.out",
-                },
-                "<"
-              );
-            }
-
-            if (meta.length) {
-              tl.fromTo(
-                meta,
-                { opacity: 0, y: 18 },
-                {
-                  opacity: 1,
-                  y: 0,
-                  duration: 0.65,
-                  stagger: 0.06,
-                  ease: "power3.out",
-                },
-                `<+${TEAM_ANIMATION_CONFIG.textDelay}`
-              );
-            }
           });
 
-          // 3. COLUMN-LEVEL DIFFERENTIAL PARALLAX ON DESKTOP
-          // Scrubbing each vertical column as a whole keeps cards in the same column
-          // evenly spaced while adjacent columns glide at organic speeds.
+          // 3. UNIFIED COLUMN-LEVEL DIFFERENTIAL PARALLAX ON DESKTOP
+          // One single ScrollTrigger drives all 4 columns smoothly in parallel.
           if (isDesktop) {
+            const parallaxTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: grid,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: TEAM_ANIMATION_CONFIG.parallaxScrub,
+                invalidateOnRefresh: true,
+              },
+            });
+
             parallaxRefs.current.forEach((col, colIndex) => {
               if (!col) return;
               const config = COLUMN_CONFIGS[colIndex];
-
-              gsap.fromTo(
+              parallaxTl.fromTo(
                 col,
-                { y: 20 },
-                {
-                  y: config.parallaxY,
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: grid,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: TEAM_ANIMATION_CONFIG.parallaxScrub,
-                    invalidateOnRefresh: true,
-                  },
-                }
+                { y: 16 },
+                { y: config.parallaxY, ease: "none", force3D: true },
+                0
               );
             });
           } else {
@@ -313,8 +271,7 @@ export default function TeamSection() {
 
           // 4. STACKING TRANSITION FOR THE FOOTER
           // Pin the Team section in place (`pinSpacing: false`) once its bottom reaches
-          // the viewport bottom, and subtly scale/dim its content so the Footer (z-20)
-          // physically slides up and stacks right on top of it.
+          // the viewport bottom, dimming/lifting its inner content without costly full-section scaling.
           const footerEl = section.nextElementSibling as HTMLElement | null;
           const getPinDistance = () => {
             const footerHeight = footerEl?.offsetHeight ?? window.innerHeight * 0.85;
@@ -323,11 +280,12 @@ export default function TeamSection() {
 
           gsap.fromTo(
             inner,
-            { scale: 1, opacity: 1 },
+            { y: 0, opacity: 1 },
             {
-              scale: 0.95,
+              y: -24,
               opacity: 0.45,
               ease: "none",
+              force3D: true,
               scrollTrigger: {
                 trigger: section,
                 start: () =>
@@ -358,7 +316,7 @@ export default function TeamSection() {
     >
       <div
         ref={innerRef}
-        className="mx-auto max-w-[1848px] origin-center px-3.75 will-change-transform"
+        className="mx-auto max-w-[1848px] px-3.75"
       >
         {/* Editorial Section Header */}
         <div
@@ -399,7 +357,7 @@ export default function TeamSection() {
               ref={(el) => {
                 parallaxRefs.current[column.colIndex] = el;
               }}
-              className={`flex flex-col gap-y-12 ${column.staggerOffsetClass} will-change-transform`}
+              className={`flex flex-col gap-y-12 ${column.staggerOffsetClass}`}
             >
               {column.items.map(({ member, memberIndex }) => (
                 <article
@@ -407,20 +365,21 @@ export default function TeamSection() {
                   ref={(el) => {
                     cardRefs.current[memberIndex] = el;
                   }}
-                  className="group flex flex-col will-change-transform"
+                  className="group flex flex-col"
                 >
                   {/* Portrait Frame */}
                   <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-neutral-200">
                     <div
                       data-team-photo
-                      className="relative h-full w-full will-change-transform"
+                      className="relative h-full w-full"
                     >
                       <Image
                         src={member.image}
                         alt={member.imageAlt}
                         fill
+                        loading="eager"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover grayscale transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                     </div>
 

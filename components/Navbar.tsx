@@ -15,6 +15,8 @@ const Navbar = () => {
 
     const lastScrollY = useRef<number>(0);
     const sidebarOpenRef = useRef<boolean>(false);
+    const prevHiddenRef = useRef<boolean>(false);
+    const prevScrolledRef = useRef<boolean>(false);
 
     useEffect(() => {
         sidebarOpenRef.current = toggleSideBar;
@@ -23,20 +25,34 @@ const Navbar = () => {
     useEffect(() => {
         lastScrollY.current = window.scrollY;
 
+        const updateHidden = (next: boolean) => {
+            if (prevHiddenRef.current !== next) {
+                prevHiddenRef.current = next;
+                setIsHidden(next);
+            }
+        };
+
+        const updateScrolled = (next: boolean) => {
+            if (prevScrolledRef.current !== next) {
+                prevScrolledRef.current = next;
+                setIsScrolled(next);
+            }
+        };
+
         const handleScroll = () => {
             const currentY = Math.max(0, window.scrollY);
             const delta = currentY - lastScrollY.current;
 
-            setIsScrolled(currentY > 60);
+            updateScrolled(currentY > 60);
 
             if (currentY <= 20 || sidebarOpenRef.current) {
-                setIsHidden(false);
+                updateHidden(false);
             } else if (delta < -1) {
                 // Any upward scroll immediately reveals the fixed navbar.
-                setIsHidden(false);
+                updateHidden(false);
             } else if (delta > 2 && currentY > 100) {
                 // Scrolling down hides the navbar off the top edge.
-                setIsHidden(true);
+                updateHidden(true);
             }
 
             lastScrollY.current = currentY;
@@ -48,9 +64,9 @@ const Navbar = () => {
             if (sidebarOpenRef.current) return;
             if (event.deltaY < 0) {
                 // Show immediately on wheel-up even before smooth-scroll inertia catches up.
-                setIsHidden(false);
+                updateHidden(false);
             } else if (event.deltaY > 0 && window.scrollY > 100) {
-                setIsHidden(true);
+                updateHidden(true);
             }
         };
 

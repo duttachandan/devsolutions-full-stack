@@ -97,8 +97,8 @@ li {
   inset: 0;
   min-height: 100vh;
   z-index: -3;
-  background: url('../assets/Image/bold-light-leak-transition.jpg') no-repeat center/cover;
-  background-attachment: fixed;
+  background: url('../assets/Image/optimized/bold-light-leak-transition.webp') no-repeat center/cover;
+  transform: translateZ(0);
 }
 
 .banner-section-background::before {

@@ -6,9 +6,9 @@ import CountUp from "@/components/CountStart"
 import OrdinarySection from "@/components/OrdinarySection";
 import Image from "next/image"
 import NokiaHand from "@/assets/Image/nokia_hand.avif"
-import closeup_girl from "@/assets/Image/closeup-young-girl.jpg"
-import handsome_glass from "@/assets/Image/handsome-guy-glass.jpg"
-import isolated_guy from "@/assets/Image/isolated-gray-guy.jpg"
+import closeup_girl from "@/assets/Image/optimized/closeup-young-girl.webp"
+import handsome_glass from "@/assets/Image/optimized/handsome-guy-glass.webp"
+import isolated_guy from "@/assets/Image/optimized/isolated-gray-guy.webp"
 import Checkbox from "@/components/Checkbox";
 import { IoFolderOpenOutline } from "react-icons/io5";
 import { IoEyedrop } from "react-icons/io5";
@@ -242,16 +242,16 @@ export default function Home() {
                 </p>
                 <div className="flex gap-1.5 my-5">
                   <div className="rounded-full h-10 overflow-hidden w-10">
-                    <Image width={200} height={200} className="object-cover h-full w-full" src={closeup_girl} alt="Image of profiles" />
+                    <Image width={80} height={80} sizes="40px" className="object-cover h-full w-full" src={closeup_girl} alt="Image of profiles" />
                   </div>
                   <div className="rounded-full h-10 overflow-hidden w-10 opacity-50">
-                    <Image width={200} height={200} className="object-cover h-full w-full" src={handsome_glass} alt="Image of profiles" />
+                    <Image width={80} height={80} sizes="40px" className="object-cover h-full w-full" src={handsome_glass} alt="Image of profiles" />
                   </div>
                   <div className="rounded-full h-10 overflow-hidden w-10 opacity-50">
-                    <Image width={200} height={200} className="object-cover h-full w-full" src={isolated_guy} alt="Image of profiles" />
+                    <Image width={80} height={80} sizes="40px" className="object-cover h-full w-full" src={isolated_guy} alt="Image of profiles" />
                   </div>
                   <div className="rounded-full h-10 overflow-hidden w-10 opacity-50">
-                    <Image width={200} height={200} className="object-cover h-full w-full" src={isolated_guy} alt="Image of profiles" />
+                    <Image width={80} height={80} sizes="40px" className="object-cover h-full w-full" src={isolated_guy} alt="Image of profiles" />
                   </div>
                 </div>
                 <h4 className="mb-3 capitalize font-medium">Post-Launch requests </h4>
@@ -335,8 +335,9 @@ export default function Home() {
                         className="absolute inline-block -inset-2.5 rounded-full border-2"
                         style={{ border: "1px solid gray" }}
                       ></span>
-                      <span className="absolute inline-block top-1/2 left-1/2 -translate-1/2 
-                    h-10 w-10 rounded-full blur-xl bg-white z-10"
+                      <span
+                        className="absolute inline-block top-1/2 left-1/2 -translate-1/2 h-16 w-16 rounded-full z-10 pointer-events-none"
+                        style={{ background: "radial-gradient(circle, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 70%)" }}
                       ></span>
                       <FiDownloadCloud style={{ color: "white" }} size={24} />
                     </div>
@@ -357,8 +358,7 @@ export default function Home() {
                 <div className="bottom-0 absolute left-4.5 right-4.5">
                   <div className="w-fit relative mx-auto h-fit">
                     <span
-                      className="absolute inset-0 backdrop-blur-[6px] 
-                      z-1 bg-white/50 top-1 rounded-t-[50px]"
+                      className="absolute inset-0 z-1 bg-white/75 top-1 rounded-t-[50px]"
                     ></span>
                     <Image width={498}
                       className="w-full relative z-2 max-h-100 h-full object-contain"
@@ -376,8 +376,9 @@ export default function Home() {
                       px-5 py-2 z-20 -left-2.5 -right-2.5 bg-white rounded-xl"
                     >
                       <Image
-                        width={250}
-                        height={250}
+                        width={100}
+                        height={100}
+                        sizes="50px"
                         className="h-12.5 w-12.5 rounded-full object-cover"
                         src={closeup_girl}
                         alt="Developer photo"
@@ -394,8 +395,7 @@ export default function Home() {
                         </div>
                       </div>
                     </div>
-                    <div className="absolute top-44 -left-1 -right-1 bg-white blur-lg rounded-xl h-20 z-10"></div>
-                    <div className="absolute top-46 -left-1 -right-1 bg-white rounded-xl h-18 z-10"></div>
+                    <div className="absolute top-46 -left-1 -right-1 bg-white/90 shadow-xl rounded-xl h-18 z-10"></div>
                   </div>
                 </div>
               </div>

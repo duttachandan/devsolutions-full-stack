@@ -12,7 +12,7 @@ import HandTabImg from "@/assets/Image/hand_tab.jpg";
 import MobileScreenImg from "@/assets/Image/mobileScreen.avif";
 import JacketTagImg from "@/assets/Image/jacket_tag.jpg";
 import BannerTwoImg from "@/assets/Image/banner2.jpg";
-import BoldLightImg from "@/assets/Image/bold-light-leak-transition.jpg";
+import BoldLightImg from "@/assets/Image/optimized/bold-light-leak-transition.webp";
 
 // Register ScrollTrigger once on the client before creating scroll animations.
 gsap.registerPlugin(ScrollTrigger);
@@ -25,7 +25,7 @@ gsap.registerPlugin(ScrollTrigger);
  * - textStagger: Delay between each text element inside a card (number, title, description, CTA).
  */
 const ANIMATION_CONFIG = {
-  lineScrub: 0.7,
+  lineScrub: 0.15,
   lineStart: "top 65%",
   lineEnd: "bottom 75%",
   lineStrokeColor: "#EE363D",
@@ -350,10 +350,27 @@ export default function ProjectsJourney() {
             }
           });
 
-          // Recalculate curve geometry whenever card sizes/positions change (e.g. font load or resize).
-          const resizeObserver = new ResizeObserver(() => {
-            updateSvgGeometry(isDesktop, reduceMotion);
-            ScrollTrigger.refresh();
+          // Recalculate curve geometry only when container size meaningfully changes
+          // (debounced to avoid mid-scroll ScrollTrigger.refresh stalls).
+          let lastWidth = container.clientWidth;
+          let lastHeight = container.clientHeight;
+          let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
+          const resizeObserver = new ResizeObserver((entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            const { width, height } = entry.contentRect;
+            if (Math.abs(width - lastWidth) < 2 && Math.abs(height - lastHeight) < 2) {
+              return;
+            }
+            lastWidth = width;
+            lastHeight = height;
+
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              updateSvgGeometry(isDesktop, reduceMotion);
+              ScrollTrigger.refresh();
+            }, 150);
           });
           resizeObserver.observe(container);
 
@@ -367,6 +384,7 @@ export default function ProjectsJourney() {
           window.addEventListener("loaderComplete", handleLoaderComplete);
 
           return () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
             resizeObserver.disconnect();
             window.removeEventListener("loaderComplete", handleLoaderComplete);
           };
@@ -413,19 +431,19 @@ export default function ProjectsJourney() {
             }}
             className={`w-full ${project.layoutClass}`}
           >
-            {/* Opaque + backdrop-blur surface ensures the SVG line cleanly
-                disappears behind the card and emerges on the other side. */}
+            {/* Solid opaque card surface hides the z-0 SVG line cleanly behind
+                each project without expensive GPU backdrop-blur passes on scroll. */}
             <article
               ref={(el) => {
                 cardRefs.current[index] = el;
               }}
-              className="group relative z-10 overflow-hidden rounded-2xl border border-black/10 bg-[#FBFBFB]/95 p-4 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.14)] backdrop-blur-md transition-colors duration-300 hover:border-(--primary-color)/40 md:p-6"
+              className="group relative z-10 overflow-hidden rounded-2xl border border-black/10 bg-[#FBFBFB] p-4 shadow-[0_18px_45px_-26px_rgba(0,0,0,0.12)] transition-colors duration-300 hover:border-(--primary-color)/40 md:p-6"
             >
               {/* Image Container */}
               <div
                 className={`relative w-full overflow-hidden rounded-xl bg-neutral-900 ${project.aspectClass}`}
               >
-                <div data-project-image className="relative h-full w-full will-change-transform">
+                <div data-project-image className="relative h-full w-full">
                   <Image
                     src={project.image}
                     alt={project.imageAlt}
